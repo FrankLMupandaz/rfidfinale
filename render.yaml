@@ -27,7 +27,7 @@ services:
       - key: OVERTIME_PAY_PER_HOUR
         value: "3.0"
       - key: SEED_DEMO_DATA
-        value: "0"
+        value: "1"
 
   - type: web
     name: rfid-attendance-frontend

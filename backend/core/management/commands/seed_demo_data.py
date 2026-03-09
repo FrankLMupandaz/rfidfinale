@@ -46,30 +46,22 @@ class Command(BaseCommand):
         )
 
         admin_user = User.objects.filter(username="admin").first()
-        admin_password = None
         if not admin_user:
-            admin_password = secrets.token_urlsafe(12)
-            User.objects.create_superuser(username="admin", email="admin@example.com", password=admin_password)
-
-        device = Device.objects.first()
-        device_key = None
-        if not device:
-            device_key = secrets.token_urlsafe(24)
-            device = Device(name="Front Door Reader", location="Front Door", active=True, api_key_hash="")
-            device.set_api_key(device_key)
-            device.save()
-
-        self.stdout.write(self.style.SUCCESS("Demo data ready."))
-        if admin_password:
-            self.stdout.write(self.style.WARNING("Admin user created:"))
-            self.stdout.write("  username: admin")
-            self.stdout.write(f"  password: {admin_password}")
+            self.stdout.write(self.style.WARNING("Creating admin user..."))
+            User.objects.create_superuser(username="admin", email="admin@example.com", password="admin12345")
         else:
             self.stdout.write("Admin user already exists (username: admin).")
 
-        if device_key:
-            self.stdout.write(self.style.WARNING("Device created (API key shown once):"))
+        device = Device.objects.first()
+        if not device:
+            device_key = "admin-device-key-12345"
+            device = Device(name="Front Door Reader", location="Front Door", active=True, api_key_hash="")
+            device.set_api_key(device_key)
+            device.save()
+            self.stdout.write(self.style.WARNING("Default device created:"))
             self.stdout.write(f"  device_id: {device.id}")
             self.stdout.write(f"  api_key: {device_key}")
         else:
-            self.stdout.write("Device already exists. Create a new device via API to receive an API key once.")
+            self.stdout.write("Device already exists.")
+
+        self.stdout.write(self.style.SUCCESS("Demo data ready."))
