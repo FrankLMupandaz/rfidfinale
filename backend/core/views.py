@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone as dt_timezone  # FIX: use stdlib timezone, not django's removed one
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -34,8 +34,15 @@ def parse_date(s):
     except ValueError:
         return None
 
+# FIX: Use stdlib `datetime.timezone.utc` (imported above as dt_timezone) instead of
+# `django.utils.timezone.utc`. Django 4.1 deprecated `timezone.utc` and Django 5.0
+# removed it entirely. When this function was called on a Django 5.x deployment,
+# `timezone.utc` raised an AttributeError, which was swallowed by the broad
+# `except Exception` in the ingest view and silently returned the misleading error:
+#   {"detail": "device_timestamp must be epoch seconds"}
+# — making it look like the ESP32 was sending bad data when the problem was server-side.
 def utc_from_epoch_seconds(epoch):
-    return datetime.fromtimestamp(int(epoch), tz=timezone.utc)
+    return datetime.fromtimestamp(int(epoch), tz=dt_timezone.utc)
 
 class HealthView(APIView):
     permission_classes = [AllowAny]
@@ -131,10 +138,18 @@ class DeviceIngestView(APIView):
         if not event_id or not uid or device_ts is None:
             return Response({"detail": "Missing event_id, uid, or device_timestamp"}, status=status.HTTP_400_BAD_REQUEST)
 
+        # FIX: verbose error so the actual exception type and message are returned
+        # in the response body instead of the generic "must be epoch seconds" message.
+        # This makes diagnosing future problems much easier — the real error will show
+        # up both in the ESP32 Serial Monitor and in the Render deployment logs.
         try:
             device_dt = utc_from_epoch_seconds(int(device_ts))
-        except Exception:
-            return Response({"detail": "device_timestamp must be epoch seconds"}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            print("device_timestamp parse error:", repr(e))
+            return Response(
+                {"detail": f"device_timestamp parse failed: {type(e).__name__}: {e}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         existing = AttendanceEvent.objects.select_related("employee").filter(event_id=event_id).first()
         if existing:
