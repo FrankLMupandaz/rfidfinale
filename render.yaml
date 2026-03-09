@@ -2,6 +2,7 @@ services:
   - type: web
     name: rfid-attendance-api
     runtime: docker
+    plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     envVars:
@@ -46,3 +47,4 @@ databases:
   - name: rfid-attendance-db
     databaseName: rfid_attendance
     user: rfid_user
+    plan: free
