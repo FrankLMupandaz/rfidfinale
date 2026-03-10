@@ -39,37 +39,48 @@ export default function Employees() {
   }
 
   return (
-    <div className="card">
-      <div className="h1">Employees</div>
-      {err && <Badge tone="bad">{err}</Badge>}
+    <div style={{ display: "grid", gap: "24px" }}>
+      <header>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+          <div style={{ width: "4px", height: "24px", background: "hsl(var(--primary))" }}></div>
+          <h1 style={{ margin: 0 }}>Employees</h1>
+        </div>
+        <div className="muted" style={{ fontSize: "14px" }}>Manage system subjects and their departmental assignments</div>
+      </header>
 
-      <FormRow>
-        <input className="input" value={form.employee_code} onChange={(e) => setForm({ ...form, employee_code: e.target.value })} placeholder="Employee code" />
-        <input className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="Full name" />
-        <select value={form.department} onChange={(e) => setForm({ ...form, department: Number(e.target.value) })}>
-          {deps.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
-        <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="INACTIVE">INACTIVE</option>
-        </select>
-        <button className="btn" onClick={create} disabled={!form.employee_code || !form.full_name || !form.department}>Add</button>
-      </FormRow>
+      <div className="card" style={{ padding: "24px" }}>
+        <h2 style={{ fontSize: "14px", marginBottom: "16px" }}>Register New Subject</h2>
+        <FormRow>
+          <input className="input" value={form.employee_code} onChange={(e) => setForm({ ...form, employee_code: e.target.value })} placeholder="Code [e.g. EMP001]" />
+          <input className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="Full Name" />
+          <select className="input" value={form.department} onChange={(e) => setForm({ ...form, department: Number(e.target.value) })}>
+            {deps.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+          <select className="input" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="INACTIVE">INACTIVE</option>
+          </select>
+          <button className="btn" onClick={create} disabled={!form.employee_code || !form.full_name || !form.department}>Add Subject</button>
+        </FormRow>
+        {err && <div className="badge bad" style={{ marginTop: "12px" }}>{err}</div>}
+      </div>
 
-      <table className="table">
-        <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Status</th><th /></tr></thead>
-        <tbody>
-          {items.map(e => (
-            <tr key={e.id}>
-              <td>{e.employee_code}</td>
-              <td>{e.full_name}</td>
-              <td>{e.department_name}</td>
-              <td><Badge tone={e.status === "ACTIVE" ? "good" : "bad"}>{e.status}</Badge></td>
-              <td><button className="btn secondary" onClick={() => toggleStatus(e)}>Toggle</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="card" style={{ padding: 0 }}>
+        <table className="table">
+          <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Status</th><th style={{ width: "100px" }}>Actions</th></tr></thead>
+          <tbody>
+            {items.map(e => (
+              <tr key={e.id}>
+                <td style={{ fontWeight: 600 }}>{e.employee_code}</td>
+                <td>{e.full_name}</td>
+                <td>{e.department_name}</td>
+                <td><Badge tone={e.status === "ACTIVE" ? "good" : "bad"}>{e.status}</Badge></td>
+                <td><button className="btn secondary" style={{ padding: "4px 8px", fontSize: "11px" }} onClick={() => toggleStatus(e)}>Toggle</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

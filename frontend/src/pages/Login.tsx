@@ -25,19 +25,52 @@ export default function Login() {
   }
 
   return (
-    <div className="container" style={{ maxWidth: 520 }}>
-      <div className="card">
-        <div className="h1">Admin Login</div>
-        <div className="muted" style={{ marginBottom: 12 }}>
-          Use the admin credentials printed by <code>seed_demo_data</code>.
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "20px",
+      }}
+    >
+      <div className="card" style={{ width: "100%", maxWidth: 440, padding: "32px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
+          <div style={{ width: "4px", height: "24px", background: "#000" }}></div>
+          <h1 style={{ margin: 0, fontSize: "20px" }}>Admin Login</h1>
+        </div>
+        
+        <div className="muted" style={{ marginBottom: "24px", fontSize: "14px" }}>
+          Use the admin credentials printed by <code style={{ background: "hsl(var(--muted))", padding: "2px 4px" }}>seed_demo_data</code>.
         </div>
 
         <form onSubmit={submit}>
-          <div style={{ display: "grid", gap: 10 }}>
-            <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="username" />
-            <input className="input" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="password" type="password" />
-            {err && <div className="badge bad">{err}</div>}
-            <button className="btn" disabled={busy}>{busy ? "Signing in..." : "Sign in"}</button>
+          <div style={{ display: "grid", gap: "16px" }}>
+            <input
+              className="input"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="admin"
+            />
+            <input
+              className="input"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              type="password"
+            />
+            {err && (
+              <div className="badge bad" style={{ width: "100%", justifyContent: "center" }}>
+                {err}
+              </div>
+            )}
+            <button
+              className="btn"
+              disabled={busy}
+              style={{ width: "100%", height: "44px" }}
+            >
+              {busy ? "SIGNING IN..." : "SIGN IN"}
+            </button>
           </div>
         </form>
       </div>

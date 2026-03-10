@@ -65,62 +65,76 @@ export default function Approvals() {
   }
 
   return (
-    <div className="card">
-      <div className="h1">Overtime approvals</div>
-      {err && <Badge tone="bad">{err}</Badge>}
+    <div style={{ display: "grid", gap: "24px" }}>
+      <header>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+          <div style={{ width: "4px", height: "24px", background: "hsl(var(--primary))" }}></div>
+          <h1 style={{ margin: 0 }}>Approvals</h1>
+        </div>
+        <div className="muted" style={{ fontSize: "14px" }}>Manage and validate pending overtime requests</div>
+      </header>
 
-      <FormRow>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="PENDING">Pending</option>
-          <option value="APPROVED">Approved</option>
-          <option value="REJECTED">Rejected</option>
-        </select>
-      </FormRow>
+      <div className="card" style={{ padding: "20px" }}>
+        <h2 style={{ fontSize: "14px", marginBottom: "16px" }}>Filter by Status</h2>
+        <FormRow>
+          <select className="input" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="PENDING">PENDING VALIDATION</option>
+            <option value="APPROVED">COMMITTED / APPROVED</option>
+            <option value="REJECTED">VOID / REJECTED</option>
+          </select>
+        </FormRow>
+        {err && <div className="badge bad" style={{ marginTop: "12px" }}>{err}</div>}
+      </div>
 
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Event</th>
-            <th>Employee</th>
-            <th>Clock-out time</th>
-            <th>Minutes</th>
-            <th>Payable</th>
-            <th>Status</th>
-            <th>Note</th>
-            <th>Approved at</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td>{item.event_id}</td>
-              <td>{item.employee_name || <span className="muted">Unknown</span>}</td>
-              <td>{new Date(item.device_timestamp).toLocaleString()}</td>
-              <td>{item.overtime_minutes}</td>
-              <td>{formatMoney(item.overtime_pay_amount)}</td>
-              <td><Badge tone={toneFor(item.status) as any}>{item.status}</Badge></td>
-              <td>
-                <input
-                  className="input"
-                  value={item.note || ""}
-                  onChange={(e) => setNote(item.id, e.target.value)}
-                  placeholder="Optional note"
-                />
-              </td>
-              <td>{item.approved_at ? new Date(item.approved_at).toLocaleString() : <span className="muted">-</span>}</td>
-              <td>
-                {statusFilter === "PENDING" ? (
-                  <div className="row">
-                    <button className="btn" onClick={() => updateApproval(item, "APPROVED")} disabled={savingId === item.id}>Approve</button>
-                    <button className="btn danger" onClick={() => updateApproval(item, "REJECTED")} disabled={savingId === item.id}>Reject</button>
-                  </div>
-                ) : <span className="muted">No actions</span>}
-              </td>
+      <div className="card" style={{ padding: 0 }}>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Subject</th>
+              <th>Clock-Out</th>
+              <th>Duration</th>
+              <th>Valuation</th>
+              <th>Status</th>
+              <th>Log Note</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.id}>
+                <td style={{ opacity: 0.6, fontSize: "12px" }}>#{item.id}</td>
+                <td style={{ fontWeight: 600 }}>{item.employee_name || "?? ANALOG"}</td>
+                <td>{new Date(item.device_timestamp).toLocaleString()}</td>
+                <td>{item.overtime_minutes}m</td>
+                <td style={{ fontWeight: 600 }}>${formatMoney(item.overtime_pay_amount)}</td>
+                <td><Badge tone={toneFor(item.status) as any}>{item.status}</Badge></td>
+                <td>
+                  <input
+                    className="input"
+                    value={item.note || ""}
+                    onChange={(e) => setNote(item.id, e.target.value)}
+                    placeholder="Terminal note..."
+                    style={{ minWidth: "150px" }}
+                  />
+                </td>
+                <td>
+                  {statusFilter === "PENDING" ? (
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      <button className="btn" style={{ padding: "4px 12px", fontSize: "12px" }} onClick={() => updateApproval(item, "APPROVED")} disabled={savingId === item.id}>ACCEPT</button>
+                      <button className="btn danger" style={{ padding: "4px 12px", fontSize: "12px" }} onClick={() => updateApproval(item, "REJECTED")} disabled={savingId === item.id}>REJECT</button>
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: "11px", opacity: 0.5 }}>
+                      SET: {item.approved_at ? new Date(item.approved_at).toLocaleDateString() : "N/A"}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

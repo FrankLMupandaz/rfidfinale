@@ -48,18 +48,21 @@ export default function Events() {
 
   async function load() {
     setErr(null);
-    const [d, e, ev] = await Promise.all([
-      api.get("/api/departments/"),
-      api.get("/api/employees/"),
-      api.get("/api/events/", { params: { ...filters } })
-    ]);
-    setDeps(d.data);
-    setEmps(e.data);
-    setItems(ev.data);
+    try {
+      const [d, e, ev] = await Promise.all([
+        api.get("/api/departments/"),
+        api.get("/api/employees/"),
+        api.get("/api/events/", { params: { ...filters } })
+      ]);
+      setDeps(d.data);
+      setEmps(e.data);
+      setItems(ev.data);
+    } catch {
+      setErr("Failed to load telemetry data");
+    }
   }
 
-  useEffect(() => { load().catch(() => setErr("Failed to load")); }, []);
-  useEffect(() => { load().catch(() => setErr("Failed to load")); }, [filters.department_id, filters.employee_id, filters.date_from, filters.date_to]);
+  useEffect(() => { load(); }, [filters.department_id, filters.employee_id, filters.date_from, filters.date_to]);
 
   function toneForType(t: string) {
     if (t === "DENIED") return "bad";
@@ -73,61 +76,74 @@ export default function Events() {
   }
 
   return (
-    <div className="card">
-      <div className="h1">Events</div>
-      {err && <Badge tone="bad">{err}</Badge>}
+    <div style={{ display: "grid", gap: "24px" }}>
+      <header>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+          <div style={{ width: "4px", height: "24px", background: "hsl(var(--primary))" }}></div>
+          <h1 style={{ margin: 0 }}>History / Logs</h1>
+        </div>
+        <div className="muted" style={{ fontSize: "14px" }}>Full transaction log for all RFID scan events</div>
+      </header>
 
-      <FormRow>
-        <select value={filters.department_id} onChange={(e) => setFilters({ ...filters, department_id: e.target.value, employee_id: "" })}>
-          <option value="">All departments</option>
-          {deps.map(d => <option key={d.id} value={String(d.id)}>{d.name}</option>)}
-        </select>
+      <div className="card" style={{ padding: "20px" }}>
+        <h2 style={{ fontSize: "14px", marginBottom: "16px" }}>Filter Parameters</h2>
+        <FormRow>
+          <select className="input" value={filters.department_id} onChange={(e) => setFilters({ ...filters, department_id: e.target.value, employee_id: "" })}>
+            <option value="">ALL DEPARTMENTS</option>
+            {deps.map(d => <option key={d.id} value={String(d.id)}>{d.name}</option>)}
+          </select>
 
-        <select value={filters.employee_id} onChange={(e) => setFilters({ ...filters, employee_id: e.target.value })}>
-          <option value="">All employees</option>
-          {emps.map(emp => <option key={emp.id} value={String(emp.id)}>{emp.employee_code} - {emp.full_name}</option>)}
-        </select>
+          <select className="input" value={filters.employee_id} onChange={(e) => setFilters({ ...filters, employee_id: e.target.value })}>
+            <option value="">ALL SUBJECTS</option>
+            {emps.map(emp => <option key={emp.id} value={String(emp.id)}>{emp.employee_code} - {emp.full_name}</option>)}
+          </select>
 
-        <input className="input" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} type="date" />
-        <input className="input" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} type="date" />
-      </FormRow>
+          <input className="input" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} type="date" />
+          <input className="input" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} type="date" />
+        </FormRow>
+        {err && <div className="badge bad" style={{ marginTop: "12px" }}>{err}</div>}
+      </div>
 
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Employee</th>
-            <th>Dept</th>
-            <th>Device</th>
-            <th>Location</th>
-            <th>UID</th>
-            <th>Type</th>
-            <th>Late</th>
-            <th>OT</th>
-            <th>Late Amt</th>
-            <th>OT Amt</th>
-            <th>OT Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((e) => (
-            <tr key={e.id}>
-              <td>{new Date(e.device_timestamp).toLocaleString()}</td>
-              <td>{e.employee_name || <span className="muted">Unknown</span>}</td>
-              <td>{e.department_name || <span className="muted">-</span>}</td>
-              <td>{e.device_name}</td>
-              <td>{e.reader_location || <span className="muted">-</span>}</td>
-              <td>{e.uid}</td>
-              <td><Badge tone={toneForType(e.event_type) as any}>{e.event_type}</Badge></td>
-              <td>{e.late_minutes ? <Badge tone="warn">{e.late_minutes}m</Badge> : <span className="muted">0</span>}</td>
-              <td>{e.overtime_minutes ? <Badge tone="good">{e.overtime_minutes}m</Badge> : <span className="muted">0</span>}</td>
-              <td>{formatMoney(e.late_deduction_amount)}</td>
-              <td>{formatMoney(e.overtime_pay_amount)}</td>
-              <td><Badge tone={toneForOt(e.overtime_status) as any}>{e.overtime_status}</Badge></td>
+      <div className="card" style={{ padding: 0 }}>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Subject</th>
+              <th>Dept</th>
+              <th>Hardware</th>
+              <th>Location</th>
+              <th>ID_HASH</th>
+              <th>Action</th>
+              <th>Latency</th>
+              <th>Valuation</th>
+              <th>Approval</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {items.map((e) => (
+              <tr key={e.id}>
+                <td style={{ fontSize: "12px" }}>{new Date(e.device_timestamp).toLocaleString()}</td>
+                <td style={{ fontWeight: 600 }}>{e.employee_name || "?? ANALOG"}</td>
+                <td>{e.department_name || "-"}</td>
+                <td>{e.device_name}</td>
+                <td>{e.reader_location || "-"}</td>
+                <td style={{ fontFamily: "monospace", fontSize: "12px" }}>{e.uid}</td>
+                <td><Badge tone={toneForType(e.event_type) as any}>{e.event_type}</Badge></td>
+                <td>
+                  {e.late_minutes ? (
+                    <span style={{ color: "hsl(var(--status-warning))", fontWeight: 600 }}>+{e.late_minutes}m</span>
+                  ) : (
+                    <span className="muted">0ms</span>
+                  )}
+                </td>
+                <td>${formatMoney(e.overtime_pay_amount || e.late_deduction_amount)}</td>
+                <td><Badge tone={toneForOt(e.overtime_status) as any}>{e.overtime_status}</Badge></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

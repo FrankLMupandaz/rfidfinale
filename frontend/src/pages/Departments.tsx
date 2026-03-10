@@ -35,27 +35,38 @@ export default function Departments() {
   }
 
   return (
-    <div className="card">
-      <div className="h1">Departments</div>
-      {err && <Badge tone="bad">{err}</Badge>}
+    <div style={{ display: "grid", gap: "24px" }}>
+      <header>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+          <div style={{ width: "4px", height: "24px", background: "hsl(var(--primary))" }}></div>
+          <h1 style={{ margin: 0 }}>Departments</h1>
+        </div>
+        <div className="muted" style={{ fontSize: "14px" }}>System nodes for organizational categorization</div>
+      </header>
 
-      <FormRow>
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Department name" />
-        <button className="btn" onClick={create} disabled={!name.trim()}>Add</button>
-      </FormRow>
+      <div className="card" style={{ padding: "24px" }}>
+        <h2 style={{ fontSize: "14px", marginBottom: "16px" }}>Register New Node</h2>
+        <FormRow>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Node Name [e.g. LOGISTICS]" />
+          <button className="btn" onClick={create} disabled={!name.trim()}>Create Node</button>
+        </FormRow>
+        {err && <div className="badge bad" style={{ marginTop: "12px" }}>{err}</div>}
+      </div>
 
-      <table className="table">
-        <thead><tr><th>ID</th><th>Name</th><th /></tr></thead>
-        <tbody>
-          {items.map(d => (
-            <tr key={d.id}>
-              <td>{d.id}</td>
-              <td>{d.name}</td>
-              <td><button className="btn danger" onClick={() => remove(d.id)}>Delete</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="card" style={{ padding: 0 }}>
+        <table className="table">
+          <thead><tr><th style={{ width: "80px" }}>ID</th><th>Name</th><th style={{ width: "100px" }}>Actions</th></tr></thead>
+          <tbody>
+            {items.map(d => (
+              <tr key={d.id}>
+                <td style={{ opacity: 0.6 }}>#{d.id}</td>
+                <td style={{ fontWeight: 600 }}>{d.name}</td>
+                <td><button className="btn danger" style={{ padding: "4px 8px", fontSize: "11px" }} onClick={() => remove(d.id)}>Delete</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

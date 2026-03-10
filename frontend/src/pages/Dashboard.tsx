@@ -58,80 +58,109 @@ export default function Dashboard() {
   }
 
   if (err) return <div className="card"><Badge tone="bad">{err}</Badge></div>;
-  if (!summary) return <div className="card">Loading…</div>;
+  if (!summary) return <div className="card">Loading telemetry data...</div>;
 
   const events: EventRow[] = summary.recent_events || [];
 
   return (
-    <div className="card">
-      <div className="h1">Today ({summary.date})</div>
+    <div style={{ display: "grid", gap: "32px" }}>
+      <header>
+        <div style={{ display: "flex", alignItems: "baseline", gap: "12px", marginBottom: "8px" }}>
+          <h1 style={{ margin: 0 }}>Overview</h1>
+          <code style={{ fontSize: "14px", opacity: 0.6 }}>[{summary.date}]</code>
+        </div>
+        <div className="muted" style={{ fontSize: "14px" }}>Operational metrics for central registration point</div>
+      </header>
 
-      <div className="row" style={{ marginBottom: 12 }}>
-        <div className="card" style={{ padding: 12, minWidth: 150 }}>
-          <div className="h2">Total events</div>
-          <div style={{ fontSize: 28, fontWeight: 800 }}>{summary.total_events}</div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: "16px"
+        }}
+      >
+        <div className="card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <span className="h2" style={{ fontSize: "12px", margin: 0 }}>Total Transactions</span>
+          <div style={{ fontSize: "32px", fontWeight: 700, color: "hsl(var(--primary))" }}>{summary.total_events}</div>
         </div>
-        <div className="card" style={{ padding: 12, minWidth: 150 }}>
-          <div className="h2">Late scans</div>
-          <div style={{ fontSize: 28, fontWeight: 800 }}>{summary.late_events}</div>
-          <div className="muted">{summary.total_late_minutes} min</div>
+        <div className="card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <span className="h2" style={{ fontSize: "12px", margin: 0 }}>Latency Detected</span>
+          <div style={{ fontSize: "32px", fontWeight: 700, color: "hsl(var(--status-warning))" }}>{summary.late_events}</div>
+          <div className="muted" style={{ fontSize: "12px" }}>Cumulative: {summary.total_late_minutes}m</div>
         </div>
-        <div className="card" style={{ padding: 12, minWidth: 150 }}>
-          <div className="h2">Pending OT</div>
-          <div style={{ fontSize: 28, fontWeight: 800 }}>{summary.pending_overtime_events}</div>
-          <div className="muted">{summary.total_overtime_minutes} min</div>
+        <div className="card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <span className="h2" style={{ fontSize: "12px", margin: 0 }}>Pending Overtime</span>
+          <div style={{ fontSize: "32px", fontWeight: 700, color: "hsl(var(--ring))" }}>{summary.pending_overtime_events}</div>
+          <div className="muted" style={{ fontSize: "12px" }}>Volume: {summary.total_overtime_minutes}m</div>
         </div>
-        <div className="card" style={{ padding: 12, minWidth: 150 }}>
-          <div className="h2">Denied</div>
-          <div style={{ fontSize: 28, fontWeight: 800 }}>{summary.denied_events}</div>
+        <div className="card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <span className="h2" style={{ fontSize: "12px", margin: 0 }}>Access Denied</span>
+          <div style={{ fontSize: "32px", fontWeight: 700, color: "hsl(var(--status-inactive))" }}>{summary.denied_events}</div>
         </div>
-        <div className="card" style={{ padding: 12, minWidth: 170 }}>
-          <div className="h2">Late deductions</div>
-          <div style={{ fontSize: 28, fontWeight: 800 }}>{formatMoney(summary.late_deduction_total)}</div>
+        <div className="card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <span className="h2" style={{ fontSize: "12px", margin: 0 }}>Total Adjustments</span>
+          <div style={{ fontSize: "32px", fontWeight: 700 }}>{formatMoney(summary.late_deduction_total)}</div>
         </div>
-        <div className="card" style={{ padding: 12, minWidth: 170 }}>
-          <div className="h2">OT payable</div>
-          <div style={{ fontSize: 28, fontWeight: 800 }}>{formatMoney(summary.overtime_pay_total)}</div>
+        <div className="card" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          <span className="h2" style={{ fontSize: "12px", margin: 0 }}>OT Valuation</span>
+          <div style={{ fontSize: "32px", fontWeight: 700 }}>{formatMoney(summary.overtime_pay_total)}</div>
         </div>
       </div>
 
-      <div className="h2">Recent events</div>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Employee</th>
-            <th>Dept</th>
-            <th>Device</th>
-            <th>Location</th>
-            <th>UID</th>
-            <th>Type</th>
-            <th>Late</th>
-            <th>OT</th>
-            <th>Late Amt</th>
-            <th>OT Amt</th>
-            <th>OT Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((e) => (
-            <tr key={e.id}>
-              <td>{formatDateTime(e.device_timestamp)}</td>
-              <td>{e.employee_name || <span className="muted">Unknown</span>}</td>
-              <td>{e.department_name || <span className="muted">-</span>}</td>
-              <td>{e.device_name}</td>
-              <td>{e.reader_location || <span className="muted">-</span>}</td>
-              <td>{e.uid}</td>
-              <td><Badge tone={e.event_type === "DENIED" ? "bad" : undefined}>{e.event_type}</Badge></td>
-              <td>{e.late_minutes ? <Badge tone="warn">{e.late_minutes}m</Badge> : <span className="muted">0</span>}</td>
-              <td>{e.overtime_minutes ? <Badge tone="good">{e.overtime_minutes}m</Badge> : <span className="muted">0</span>}</td>
-              <td>{formatMoney(e.late_deduction_amount)}</td>
-              <td>{formatMoney(e.overtime_pay_amount)}</td>
-              <td><Badge tone={toneFor(e.overtime_status) as any}>{e.overtime_status}</Badge></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <section>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
+          <div style={{ width: "2px", height: "16px", background: "hsl(var(--border))" }}></div>
+          <h2 style={{ margin: 0 }}>Live Telemetry [Recent Events]</h2>
+        </div>
+        <div className="card" style={{ padding: 0 }}>
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Subject</th>
+                <th>Dept</th>
+                <th>Hardware</th>
+                <th>Location</th>
+                <th>ID_HASH</th>
+                <th>Action</th>
+                <th>Latency</th>
+                <th>Valuation</th>
+                <th>Approval</th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.map((e) => (
+                <tr key={e.id}>
+                  <td style={{ fontSize: "12px" }}>{formatDateTime(e.device_timestamp)}</td>
+                  <td style={{ fontWeight: 600 }}>{e.employee_name || "?? ANALOG"}</td>
+                  <td>{e.department_name || "-"}</td>
+                  <td>{e.device_name}</td>
+                  <td>{e.reader_location || "-"}</td>
+                  <td style={{ fontFamily: "monospace", fontSize: "12px" }}>{e.uid}</td>
+                  <td>
+                    <Badge tone={e.event_type === "DENIED" ? "bad" : undefined}>
+                      {e.event_type}
+                    </Badge>
+                  </td>
+                  <td>
+                    {e.late_minutes ? (
+                      <span style={{ color: "hsl(var(--status-warning))", fontWeight: 600 }}>+{e.late_minutes}m</span>
+                    ) : (
+                      <span className="muted">0ms</span>
+                    )}
+                  </td>
+                  <td>${formatMoney(e.overtime_pay_amount || e.late_deduction_amount)}</td>
+                  <td>
+                    <Badge tone={toneFor(e.overtime_status) as any}>
+                      {e.overtime_status}
+                    </Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

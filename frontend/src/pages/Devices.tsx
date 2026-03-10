@@ -16,7 +16,7 @@ export default function Devices() {
     const res = await api.get("/api/devices/");
     setItems(res.data);
   }
-  useEffect(() => { load().catch(() => setErr("Failed to load")); }, []);
+  useEffect(() => { load().catch(() => setErr("Hardware scan failed")); }, []);
 
   async function create() {
     setErr(null);
@@ -27,7 +27,7 @@ export default function Devices() {
       setForm({ name: "", location: "", api_key: "" });
       await load();
     } catch {
-      setErr("Create failed (api_key must be at least 16 chars)");
+      setErr("AUTH_ERROR: API key must be >= 16 chars");
     }
   }
 
@@ -37,36 +37,48 @@ export default function Devices() {
   }
 
   return (
-    <div className="card">
-      <div className="h1">Devices</div>
-      <div className="muted" style={{ marginBottom: 10 }}>
-        API keys are shown once on creation. Store them safely.
+    <div style={{ display: "grid", gap: "24px" }}>
+      <header>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+          <div style={{ width: "4px", height: "24px", background: "hsl(var(--primary))" }}></div>
+          <h1 style={{ margin: 0 }}>Hardware Registry</h1>
+        </div>
+        <div className="muted" style={{ fontSize: "14px" }}>Manage terminal endpoints and secure API credentials</div>
+      </header>
+
+      <div className="card" style={{ padding: "24px" }}>
+        <h2 style={{ fontSize: "14px", marginBottom: "16px" }}>Initialize New Terminal</h2>
+        <FormRow>
+          <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Terminal Name" />
+          <input className="input" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Deployment Location" />
+          <input className="input" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value })} placeholder="Secure Key (min 16 chars)" />
+          <button className="btn" onClick={create} disabled={!form.name || form.api_key.length < 16}>Initialize</button>
+        </FormRow>
+        {err && <div className="badge bad" style={{ marginTop: "12px" }}>{err}</div>}
+        {createdKey && (
+          <div className="card" style={{ marginTop: "16px", border: "1px dashed hsl(var(--status-warning))", background: "hsl(var(--status-warning) / 0.1)" }}>
+            <div style={{ fontSize: "12px", fontWeight: "bold", color: "hsl(var(--status-warning))", padding: "8px" }}>CRITICAL: BACKUP API KEY NOW (SHOWN ONCE)</div>
+            <div style={{ padding: "12px", fontFamily: "monospace", fontSize: "16px", letterSpacing: "2px", fontWeight: "bold" }}>{createdKey}</div>
+          </div>
+        )}
       </div>
 
-      {err && <Badge tone="bad">{err}</Badge>}
-      {createdKey && <div style={{ margin: "10px 0" }}><Badge tone="warn">New API Key: {createdKey}</Badge></div>}
-
-      <FormRow>
-        <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Device name" />
-        <input className="input" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Location" />
-        <input className="input" value={form.api_key} onChange={(e) => setForm({ ...form, api_key: e.target.value })} placeholder="API key (min 16 chars)" />
-        <button className="btn" onClick={create} disabled={!form.name || form.api_key.length < 16}>Add</button>
-      </FormRow>
-
-      <table className="table">
-        <thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Active</th><th /></tr></thead>
-        <tbody>
-          {items.map(d => (
-            <tr key={d.id}>
-              <td>{d.id}</td>
-              <td>{d.name}</td>
-              <td>{d.location}</td>
-              <td><Badge tone={d.active ? "good" : "bad"}>{d.active ? "ACTIVE" : "INACTIVE"}</Badge></td>
-              <td><button className="btn secondary" onClick={() => toggle(d)}>{d.active ? "Disable" : "Enable"}</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="card" style={{ padding: 0 }}>
+        <table className="table">
+          <thead><tr><th>ID</th><th>Terminal</th><th>Location</th><th>System State</th><th>Actions</th></tr></thead>
+          <tbody>
+            {items.map(d => (
+              <tr key={d.id}>
+                <td style={{ opacity: 0.6 }}>#{d.id}</td>
+                <td style={{ fontWeight: 600 }}>{d.name}</td>
+                <td style={{ fontSize: "12px" }}>{d.location}</td>
+                <td><Badge tone={d.active ? "good" : "bad"}>{d.active ? "ONLINE" : "OFFLINE"}</Badge></td>
+                <td><button className="btn secondary" style={{ padding: "4px 8px", fontSize: "11px" }} onClick={() => toggle(d)}>{d.active ? "SHUTDOWN" : "BOOT"}</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
