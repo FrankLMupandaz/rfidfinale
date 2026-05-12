@@ -28,6 +28,14 @@ services:
         value: "3.0"
       - key: SEED_DEMO_DATA
         value: "1"
+      - key: KEEPALIVE_ENABLED
+        value: "true"
+      - key: BACKUP_INTERVAL_HOURS
+        value: "12"
+      - key: BACKUP_GITHUB_TOKEN
+        sync: false
+      - key: BACKUP_GIST_ID
+        sync: false
 
   - type: web
     name: rfid-attendance-frontend

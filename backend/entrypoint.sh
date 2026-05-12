@@ -12,6 +12,11 @@ fi
 python manage.py migrate --noinput
 python manage.py collectstatic --noinput
 
+# If Render's free Postgres was deleted (14-day expiry) and a fresh empty DB
+# was attached, rehydrate from the last GitHub Gist backup before seeding.
+# Safe no-op when BACKUP_GITHUB_TOKEN/BACKUP_GIST_ID are unset.
+python manage.py restore_db --only-if-empty || true
+
 if [ "${SEED_DEMO_DATA:-0}" = "1" ]; then
   python manage.py seed_demo_data || true
 fi
