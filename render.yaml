@@ -1,11 +1,14 @@
 services:
   - type: web
     name: rfid-attendance-api
-    runtime: docker
+    runtime: python
     plan: free
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && (python manage.py restore_db --only-if-empty || true) && (if [ "$SEED_DEMO_DATA" = "1" ]; then python manage.py seed_demo_data || true; fi) && exec gunicorn rfid_attendance.wsgi:application --bind 0.0.0.0:$PORT --workers ${GUNICORN_WORKERS:-2}
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
       - key: DATABASE_URL
         sync: false
       - key: DJANGO_SECRET_KEY
